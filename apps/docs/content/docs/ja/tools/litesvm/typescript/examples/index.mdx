@@ -1,0 +1,44 @@
+---
+title: サンプル
+description: LiteSVM の TypeScript サンプル集
+---
+
+# TypeScript サンプル
+
+`@solana/kit` を使用した LiteSVM の使い方を示す、完全で実行可能なサンプルです。
+
+<Cards>
+  <Card
+    title="SOL 送金"
+    description="SOL 送金トランザクションのビルドと送信"
+    href="/docs/tools/litesvm/typescript/examples/sol-transfer"
+  />
+  <Card
+    title="アカウントのセットアップ"
+    description="テスト用アカウントと状態のセットアップ"
+    href="/docs/tools/litesvm/typescript/examples/account-setup"
+  />
+  <Card
+    title="プログラムのテスト"
+    description="カスタムプログラムのロードとテスト"
+    href="/docs/tools/litesvm/typescript/examples/program-testing"
+  />
+  <Card
+    title="時間ベースのテスト"
+    description="時間依存のロジックをテストする"
+    href="/docs/tools/litesvm/typescript/examples/time-based"
+  />
+</Cards>
+
+## サンプルの実行
+
+すべてのサンプルは `tsx`
+で実行できますが、一部のアドレスや変数はプレースホルダーを実際の値に置き換える必要があります。
+
+```bash
+# Install dependencies
+pnpm add @solana/kit @solana/kit-plugin-litesvm @solana/kit-plugin-signer @solana-program/system
+
+# Run an example
+npx tsx example.ts
+```

@@ -1,0 +1,28 @@
+---
+title: Kurzübersicht
+description: Kurzübersichtstabelle und Erste-Schritte-Anleitung
+---
+
+## Kurzübersicht
+
+| Methode                                        | Beschreibung                                                                                                        |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `LiteSVM::new()`                               | Erstellt eine neue grundlegende LiteSVM-Testumgebung                                                                |
+| `LiteSVM::default()`                           | Gibt den "Standardwert" für einen Typ zurück                                                                        |
+| `airdrop(&Address, lamports)`                  | Lädt die Konten mit den angegebenen lamports auf                                                                    |
+| `get_account(&Address)`                        | Gibt alle Informationen zurück, die mit den Konten der angegebenen Adresse verknüpft sind                           |
+| `set_account(Address, Account)`                | Setzt alle Informationen, die mit den Konten der angegebenen Adresse verknüpft sind                                 |
+| `get_balance(&Address)`                        | Gibt den lamport-Kontostand der angegebenen Kontoadresse zurück                                                     |
+| `minimum_balance_for_rent_exemption(data_len)` | Gibt das Mindestguthaben zurück, das erforderlich ist, um Konten mit der angegebenen Datenlänge rent-frei zu machen |
+| `add_program(program_id, &bytes)`              | Fügt der Testumgebung ein SBF-Programm hinzu                                                                        |
+| `add_program_from_file(program_id, path)`      | Fügt der Testumgebung ein SBF-Programm aus der angegebenen Datei hinzu                                              |
+| `send_transaction(tx)`                         | Übermittelt eine signierte Transaktion                                                                              |
+| `simulate_transaction(tx)`                     | Simuliert eine Transaktion ohne Zustandsänderung                                                                    |
+| `get_transaction(&signature)`                  | Ruft eine Transaktion aus dem Verlauf ab                                                                            |
+| `latest_blockhash()`                           | Gibt den aktuellen Blockhash zurück                                                                                 |
+| `expire_blockhash()`                           | Erzwingt den Ablauf des aktuellen Blockhash                                                                         |
+| `warp_to_slot(slot)`                           | Setzt die Uhr auf den angegebenen slot vor                                                                          |
+| `get_sysvar<T>()`                              | Ruft eine Sysvar aus der Testumgebung ab                                                                            |
+| `set_sysvar<T>(&value)`                        | Setzt die Sysvar in der Testumgebung                                                                                |
+| `with_feature_accounts()`                      | Fügt Feature-Gate-Konten zur Testumgebung hinzu                                                                     |
+| `set_invocation_inspect_callback(callback)`    | Registriert einen Pre-/Post-Invocation-Callback (erfordert das `invocation-inspect-callback`-Feature)               |

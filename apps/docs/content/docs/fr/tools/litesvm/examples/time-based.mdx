@@ -1,0 +1,108 @@
+---
+title: Tests Basés sur le Temps
+description: Testez les fonctionnalités dépendant des slots ou des horodatages
+---
+
+## Vue d'ensemble
+
+Cet exemple montre comment tester les fonctionnalités dépendantes du temps en
+manipulant les slots et les horodatages dans LiteSVM.
+
+## Test Complet
+
+```rust title="tests/time_test.rs"
+use litesvm::LiteSVM;
+use solana_sdk::clock::Clock;
+
+#[test]
+fn test_time_locked_feature() {
+    let mut svm = LiteSVM::new();
+
+    // Get current time
+    let clock: Clock = svm.get_sysvar();
+    println!("Starting slot: {}", clock.slot);
+    println!("Starting timestamp: {}", clock.unix_timestamp);
+
+    // Test something at current time
+    // ... your test logic ...
+
+    // Jump forward 100 slots
+    svm.warp_to_slot(clock.slot + 100);
+
+    // Verify time changed
+    let new_clock: Clock = svm.get_sysvar();
+    assert_eq!(new_clock.slot, clock.slot + 100);
+
+    // Test time-locked feature is now available
+    // ... your test logic ...
+
+    println!("Time travel successful!");
+}
+```
+
+## Test des Fonctionnalités Basées sur les Slots
+
+```rust
+#[test]
+fn test_slot_based_unlock() {
+    let mut svm = LiteSVM::new();
+
+    // Get starting slot
+    let start_slot = svm.get_sysvar::<Clock>().slot;
+
+    // Deploy program with slot-based lock
+    let program_id = deploy_locked_program(&mut svm);
+
+    // Try to call before unlock slot (should fail)
+    let result = call_program(&mut svm, program_id);
+    assert!(result.is_err());
+
+    // Warp to unlock slot
+    svm.warp_to_slot(start_slot + 1000);
+
+    // Now it should succeed
+    let result = call_program(&mut svm, program_id);
+    assert!(result.is_ok());
+}
+```
+
+## Test des Fonctionnalités Basées sur les Horodatages
+
+```rust
+#[test]
+fn test_timestamp_based_feature() {
+    let mut svm = LiteSVM::new();
+
+    // Get current timestamp
+    let clock: Clock = svm.get_sysvar();
+    let current_time = clock.unix_timestamp;
+
+    // Warp forward 1 hour (3600 seconds)
+    let target_slot = clock.slot + (3600.0 / 0.4) as u64; // ~0.4s per slot
+    svm.warp_to_slot(target_slot);
+
+    // Verify timestamp increased
+    let new_clock: Clock = svm.get_sysvar();
+    assert!(new_clock.unix_timestamp >= current_time + 3600);
+}
+```
+
+## Points Clés
+
+1. **Clock Sysvar** : Utilisez `svm.get_sysvar::<Clock>()` pour obtenir l'heure
+   actuelle
+2. **Décalage de slot** : Utilisez `warp_to_slot()` pour avancer dans le temps
+3. **Calcul des horodatages** : Les slots correspondent approximativement à ~0,4
+   secondes sur Solana
+4. **Déblocage de test** : Testez les fonctionnalités verrouillées dans le temps
+   en sautant au-delà du moment de déblocage
+5. **Pas de retour en arrière** : Vous ne pouvez avancer que dans le temps, pas
+   reculer
+
+## Cas d'Utilisation Courants
+
+- Calendriers d'acquisition
+- Retraits verrouillés dans le temps
+- Périodes de refroidissement pour le staking/unstaking
+- Heures de fin d'enchères
+- Périodes de location

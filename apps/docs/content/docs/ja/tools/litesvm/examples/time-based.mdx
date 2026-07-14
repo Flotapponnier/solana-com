@@ -1,0 +1,103 @@
+---
+title: 時間ベースのテスト
+description: slotまたはタイムスタンプに依存する機能のテスト
+---
+
+## 概要
+
+この例では、LiteSVMでslotとタイムスタンプを操作することで、時間依存の機能をテストする方法を紹介します。
+
+## 完全なテスト
+
+```rust title="tests/time_test.rs"
+use litesvm::LiteSVM;
+use solana_sdk::clock::Clock;
+
+#[test]
+fn test_time_locked_feature() {
+    let mut svm = LiteSVM::new();
+
+    // Get current time
+    let clock: Clock = svm.get_sysvar();
+    println!("Starting slot: {}", clock.slot);
+    println!("Starting timestamp: {}", clock.unix_timestamp);
+
+    // Test something at current time
+    // ... your test logic ...
+
+    // Jump forward 100 slots
+    svm.warp_to_slot(clock.slot + 100);
+
+    // Verify time changed
+    let new_clock: Clock = svm.get_sysvar();
+    assert_eq!(new_clock.slot, clock.slot + 100);
+
+    // Test time-locked feature is now available
+    // ... your test logic ...
+
+    println!("Time travel successful!");
+}
+```
+
+## slotベースの機能のテスト
+
+```rust
+#[test]
+fn test_slot_based_unlock() {
+    let mut svm = LiteSVM::new();
+
+    // Get starting slot
+    let start_slot = svm.get_sysvar::<Clock>().slot;
+
+    // Deploy program with slot-based lock
+    let program_id = deploy_locked_program(&mut svm);
+
+    // Try to call before unlock slot (should fail)
+    let result = call_program(&mut svm, program_id);
+    assert!(result.is_err());
+
+    // Warp to unlock slot
+    svm.warp_to_slot(start_slot + 1000);
+
+    // Now it should succeed
+    let result = call_program(&mut svm, program_id);
+    assert!(result.is_ok());
+}
+```
+
+## タイムスタンプベースの機能のテスト
+
+```rust
+#[test]
+fn test_timestamp_based_feature() {
+    let mut svm = LiteSVM::new();
+
+    // Get current timestamp
+    let clock: Clock = svm.get_sysvar();
+    let current_time = clock.unix_timestamp;
+
+    // Warp forward 1 hour (3600 seconds)
+    let target_slot = clock.slot + (3600.0 / 0.4) as u64; // ~0.4s per slot
+    svm.warp_to_slot(target_slot);
+
+    // Verify timestamp increased
+    let new_clock: Clock = svm.get_sysvar();
+    assert!(new_clock.unix_timestamp >= current_time + 3600);
+}
+```
+
+## 重要なポイント
+
+1. **Clock Sysvar**: 現在時刻の取得には `svm.get_sysvar::<Clock>()` を使用
+2. **Slot ワープ**: 時間を先に進めるには `warp_to_slot()` を使用
+3. **タイムスタンプの計算**: Solanaではslotはおよそ〜0.4秒に対応
+4. **ロック解除のテスト**: ロック解除時刻を超えてワープすることで、時間ロックされた機能をテスト
+5. **逆行不可**: 時間は前にしか進められず、後戻りはできません
+
+## 一般的なユースケース
+
+- ベスティングスケジュール
+- 時間ロックされた出金
+- ステーク／アンステークのクールダウン期間
+- オークションの終了時刻
+- レンタル期間

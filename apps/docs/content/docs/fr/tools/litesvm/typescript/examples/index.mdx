@@ -1,0 +1,46 @@
+---
+title: Exemples
+description: Exemples TypeScript complets pour LiteSVM
+---
+
+# Exemples TypeScript
+
+Exemples complets et exécutables illustrant l'utilisation de LiteSVM avec
+`@solana/kit`.
+
+<Cards>
+  <Card
+    title="Transfert SOL"
+    description="Construire et envoyer une transaction de transfert SOL"
+    href="/docs/tools/litesvm/typescript/examples/sol-transfer"
+  />
+  <Card
+    title="Configuration des comptes"
+    description="Configurer les comptes et l'état de test"
+    href="/docs/tools/litesvm/typescript/examples/account-setup"
+  />
+  <Card
+    title="Test de programmes"
+    description="Charger et tester des programmes personnalisés"
+    href="/docs/tools/litesvm/typescript/examples/program-testing"
+  />
+  <Card
+    title="Tests temporels"
+    description="Tester la logique dépendante du temps"
+    href="/docs/tools/litesvm/typescript/examples/time-based"
+  />
+</Cards>
+
+## Exécuter les exemples
+
+Tous les exemples peuvent être exécutés avec `tsx`, mais certaines
+adresses/variables nécessitent de remplacer les espaces réservés par des valeurs
+réelles.
+
+```bash
+# Install dependencies
+pnpm add @solana/kit @solana/kit-plugin-litesvm @solana/kit-plugin-signer @solana-program/system
+
+# Run an example
+npx tsx example.ts
+```
